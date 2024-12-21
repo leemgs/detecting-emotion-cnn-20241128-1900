@@ -209,5 +209,5 @@ Detailed explanations and source code can be found in the [fake-usb-camera](fake
 
 - CK+ dataset provided by Kaggle.
 - [MATLAB 2024B](https://matlab.mathworks.com/) and its toolboxes for facilitating deep learning and computer vision.
-
+  ![matlab-for-ai.jpg](matlab-for-ai.jpg)
 --- 
