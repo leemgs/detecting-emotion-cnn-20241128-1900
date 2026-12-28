@@ -2,81 +2,87 @@
   <img src="assets/repo-logo.svg" alt="detecting-emotion-cnn-20241128-1900 logo" width="100%">
 </p>
 
-# README.md
-
 [![View Real-Time Emotion Recognition from USB Camera with Deep CNNs on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://kr.mathworks.com/matlabcentral/fileexchange/176528-real-time-emotion-recognition-from-usb-camera-with-deep-cnns)
 
-[![GitHub license](https://dmlc.github.io/img/apache2.svg)](LICENSE) 
+[![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE.md) 
 ![Gitter](https://img.shields.io/gitter/room/leemgs/detecting-emotion-cnn-20241128-1900) ![GitHub repo size](https://img.shields.io/github/repo-size/leemgs/detecting-emotion-cnn-20241128-1900) ![GitHub issues](https://img.shields.io/github/issues/leemgs/detecting-emotion-cnn-20241128-1900) ![GitHub pull requests](https://img.shields.io/github/issues-pr/leemgs/detecting-emotion-cnn-20241128-1900) ![GitHub contributors](https://img.shields.io/github/contributors/leemgs/detecting-emotion-cnn-20241128-1900)
 
 
-## Real-Time Emotion Recognition from USB Camera with Deep CNNs
+# Real-Time Emotion Recognition from USB Camera with Deep CNNs
 
-This repository contains MATLAB code for building and deploying a Convolutional Neural Network (CNN) to detect emotions from images. 
-The workflow includes dataset preparation, model training, validation, and live camera integration for real-time emotion detection.
+This repository contains a MATLAB Live Script that builds, trains and validates a
+Convolutional Neural Network (CNN) for facial emotion recognition on the CK+
+dataset (48x48 grayscale faces, 7 classes) and then classifies frames from a live
+USB/IP camera in real time. A set of Python helpers emulates a USB camera on Linux
+(`v4l2loopback` + `pyfakewebcam`) so the live part can be developed without a
+physical webcam.
 
 ---
 
 ### Table of Contents
 1. [Introduction](#introduction)
-2. [Workflow Overview](#workflow-overview)
+2. [Repository Structure](#repository-structure)
 3. [Requirements](#requirements)
 4. [Steps to Run](#steps-to-run)
 5. [Key Sections](#key-sections)
-6. [Live Camera Integration](#live-camera-integration)
+6. [USB Camera Integration](#usb-camera-integration)
 7. [Output](#output)
-8. [Acknowledgments](#acknowledgments)
+8. [License](#license)
+9. [Acknowledgments](#acknowledgments)
 
 ---
 
 ### Introduction
 
-This project leverages the CK+ dataset and a CNN model implemented in MATLAB to classify emotions into one of seven categories. The final model is capable of processing real-time images from a live camera feed to detect emotions.
+This project leverages the CK+ dataset and a CNN model implemented in MATLAB to classify emotions into one of seven categories
+(anger, contempt, disgust, fear, happy, sadness, surprise). The final model is capable of processing real-time images from a live camera feed to detect emotions.
+
 ## Screenshot 1: screenshot01.png
 <img src="screenshot01.png" alt="Screenshot 01" width="840" height="480">
 
 ## Screenshot 2: screenshot02.png
 <img src="screenshot02.png" alt="Screenshot 02" width="840" height="480">
+
 ---
 
-### Workflow Overview
+### Repository Structure
 
-1. **Download Dataset**: Use the CK+ dataset available on Kaggle.
-2. **Preprocessing**: Images are loaded into an `imageDatastore` for easy manipulation and split into training and validation sets.
-3. **CNN Architecture**: A custom CNN is defined with convolutional, pooling, and fully connected layers.
-4. **Training**: The model is trained using the Stochastic Gradient Descent with Momentum (SGDM) optimizer.
-5. **Validation**: Accuracy and confusion matrix are used to evaluate the model's performance.
-6. **USB Camera Integration**: The trained model is deployed to classify emotions from live webcam input.
+```
+real-time-emotion-recognition.mlx   # MATLAB Live Script (R2024b): dataset → CNN → training → validation → live camera
+datasets/CK+48/<emotion>/           # CK+48 images (981 files in 7 class folders); datasets/README.md lists other datasets
+fake-usb-camera/                    # Fake USB camera (v4l2loopback /dev/video20) setup guide and Python feeders
+  emotion-red-blue.py               #   alternating red/blue frames (640x480)
+  emotion-flashing-face.py          #   alternating face image / black frames (1280x720)
+  emotion-combination-two-videos.py #   real webcam (/dev/video0) composited on background.jpg via a BodyPix server
+  requirements.txt
+model-tuning/README.md              # Deeper 8-conv CNN with dropout/batch-norm (architecture notes)
+doc/training-optimization-guide.md  # Suggestions for training options and architecture
+my-model-architecture.jpg, plot.png # Architecture flowchart and training plot
+```
 
 ---
 
 ### Requirements
 
-1. MATLAB with the following toolboxes:
+1. MATLAB (the Live Script was saved with R2024b) with the following toolboxes:
    - Deep Learning Toolbox
    - Computer Vision Toolbox
-2. CK+ dataset from Kaggle:
+   - MATLAB Support Package for USB Webcams (`webcam`) or for IP Cameras (`ipcam`)
+2. CK+ dataset — already included under `datasets/CK+48`; original source:
    - [CK+ Dataset on Kaggle](https://www.kaggle.com/datasets/shawon10/ckplus)
 3. (Fake) Webcam or IP Camera for real-time testing.
+4. For the fake camera (Ubuntu 22.04 / 24.04): `v4l2loopback-dkms`, `ffmpeg` and Python 3 with
+   `pip install -r fake-usb-camera/requirements.txt`.
 
 ---
 
 ### Steps to Run
 
-1. **Download and Set Up Dataset**:
-   - Download the CK+ dataset from Kaggle and extract it to a folder named `CK+48`.
-
-2. **Load Images**:
-   - Update the `folderPath` variable in the MATLAB script with the correct path to the dataset.
-
-3. **Train the Model**:
-   - Run the script to preprocess the data and train the CNN.
-
-4. **Validate the Model**:
-   - Check the accuracy and confusion matrix using the validation dataset.
-
-5. **Real-Time Detection**:
-   - Use a connected (fake) webcam or IP camera for real-time emotion detection.
+1. **Open the Live Script**: open `real-time-emotion-recognition.mlx` in MATLAB with the repository root as the current folder.
+2. **Dataset**: the script reads `folderPath = 'datasets/CK+48'`; change it if your copy of CK+48 lives elsewhere.
+3. **Train the Model**: run sections 3–7 to build the datastore, split it, define the layers and train the CNN.
+4. **Validate the Model**: run section 8 for accuracy, the confusion matrix and a single-image prediction.
+5. **Real-Time Detection**: start a (fake) camera, then run section 9. The script opens `webcam(20)`, i.e. the fake device `/dev/video20`; use `webcam(1)` or `ipcam(...)` for a real camera.
 
 ---
 
@@ -96,30 +102,14 @@ This project leverages the CK+ dataset and a CNN model implemented in MATLAB to 
 
 ![My network model architecture](my-model-architecture.jpg)
 
-I have created a flowchart to visualize the neural network architecture. Let me break down the key aspects of the diagram:
+1. The network starts with an input layer of 48x48x1 grayscale images.
+2. It goes through 5 convolutional layers with progressively more 3x3 filters
+   (8 → 16 → 32 → 64 → 128, `'same'` padding), each followed by batch normalization and ReLU.
+3. Max pooling layers (2x2, stride 2) follow the 1st, 2nd, 3rd and 5th convolutional blocks.
+4. The final layers are a fully connected layer with 512 units (+ ReLU), a fully connected
+   layer with 7 units, a softmax layer and a classification layer for the 7 classes.
 
-1. The network starts with an input layer of 48x48x1 grayscale images
-
-2. It goes through 5 convolutional layers:
-```bash
-* Progressively increasing number of filters (8 → 16 → 32 → 64 → 128)
-* Each layer uses 3x3 filters with same padding
-* Followed by batch normalization and ReLU activation
-```
-3. Max pooling layers (2x2 with stride 2) are used after some convolutional layers to reduce spatial dimensions
-
-4. The final layers include:
-A fully connected layer with 512 units
-Another fully connected layer with 7 units
-Softmax layer to convert to probabilities
-Classification layer for the 7 classes
-
-- **Key Features**:
-  - Input layer for 48x48 grayscale images.
-  - 5th convolutional layers with ReLU activation and max pooling.
-  - Fully connected layer with seven output units for emotion classes.
-
-- **Script**:
+- **Script** (abridged):
   ```matlab
   layers = [
       imageInputLayer([48 48 1])
@@ -128,21 +118,22 @@ Classification layer for the 7 classes
       reluLayer
       maxPooling2dLayer(2, 'Stride', 2)
       ...
+      fullyConnectedLayer(512)
+      reluLayer
       fullyConnectedLayer(7)
       softmaxLayer
       classificationLayer];
   ```
+  The script also saves the layer graph as `network_architecture.png`.
 
 #### 3. **Training the Model**
-- **Options**:
-  - Learning rate: 0.02
-  - Maximum epochs: 20
+- **Options** (SGDM): initial learning rate 0.01, maximum epochs 10, shuffle every epoch.
 
 - **Script**:
   ```matlab
   options = trainingOptions('sgdm', ...
-      'InitialLearnRate', 0.02, ...
-      'MaxEpochs', 20, ...
+      'InitialLearnRate', 0.01, ...
+      'MaxEpochs', 10, ...
       'Shuffle', 'every-epoch', ...
       'ValidationFrequency', 10, ...
       'Verbose', false, ...
@@ -159,6 +150,9 @@ Classification layer for the 7 classes
   plotconfusion(YValidation, YPred);
   ```
 
+A deeper variant (8 convolutional layers with dropout and batch normalization) and its
+reported 99.2% inference accuracy are described in [model-tuning/README.md](model-tuning/README.md).
+
 ---
 
 ### USB Camera Integration
@@ -167,10 +161,22 @@ The trained model is used for real-time emotion detection using a USB webcam (or
 
 ![camera-capture-flow](fake-usb-camera/camera-capture-flow.jpg)
 
-We will use a method that emulates a real USB camera to develop effectively. 
-Pre-prepared jpeg image files will be used as input for the fake camera device file to capture frames. 
-This method has been tested and reproduced on Ubuntu 22.04 and Ubuntu 24.04 versions. 
-Detailed explanations and source code can be found in the [fake-usb-camera](fake-usb-camera) folder.
+We use a method that emulates a real USB camera to develop effectively:
+pre-prepared image files are written to the fake camera device file, and MATLAB captures frames from it.
+This method has been tested and reproduced on Ubuntu 22.04 and Ubuntu 24.04.
+Detailed setup steps are in the [fake-usb-camera](fake-usb-camera) folder; in short:
+
+```bash
+sudo apt-get install v4l2loopback-dkms ffmpeg
+sudo modprobe v4l2loopback devices=1 video_nr=20 card_label="fakecam" exclusive_caps=1
+cd fake-usb-camera
+pip install -r requirements.txt
+python3 emotion-red-blue.py        # or emotion-flashing-face.py
+ffplay /dev/video20                # check the fake camera output
+```
+
+`emotion-combination-two-videos.py` additionally needs a real webcam at `/dev/video0` and a
+BodyPix segmentation service listening on `http://localhost:9000`.
 
 - **USB Webcam Example**:
   ```matlab
@@ -199,13 +205,16 @@ Detailed explanations and source code can be found in the [fake-usb-camera](fake
 2. **Confusion Matrix**: Provides a visual representation of model performance.
 3. **Real-Time Predictions**: Displays live webcam feed with detected emotion as the title.
 
-
-
-### DEMO 
+### DEMO
 * Play time: 2m 40secs
 
 ![Real-Time Emotion Recognition Demo](real-time-emotion-recognition.gif)
 
+---
+
+### License
+
+BSD 3-Clause License — see [LICENSE.md](LICENSE.md).
 
 ---
 
@@ -215,4 +224,4 @@ Detailed explanations and source code can be found in the [fake-usb-camera](fake
 - [MATLAB 2024B](https://matlab.mathworks.com/) and its toolboxes for facilitating deep learning and computer vision.
 
   ![matlab-for-ai.jpg](matlab-for-ai.jpg)
---- 
+---
