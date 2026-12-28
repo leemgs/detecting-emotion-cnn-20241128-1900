@@ -10,7 +10,8 @@ cam = pyfakewebcam.FakeWebcam('/dev/video20', 1280, 720)
 
 cam.print_capabilities()
 
-im0 = np.array( Image.open("singer-iu.jpg") )
+# pyfakewebcam only accepts frames of the device size (720x1280x3, RGB)
+im0 = np.array( Image.open("singer-iu.jpg").convert("RGB").resize((1280, 720)) )
 im1 = np.zeros((720,1280,3), dtype=np.uint8)
 
 while True:
