@@ -88,3 +88,11 @@ ffplay /dev/video20
 ```
 
 If the setup is successful, you should see alternating red and blue frames being displayed.
+
+The flashing-image feeder resolves its bundled example image relative to the script,
+so it can also be launched from the repository root. Its frame-generation unit
+tests use synthetic images and do not require access to a webcam:
+
+```bash
+python -m unittest discover -s fake-usb-camera/tests -v
+```

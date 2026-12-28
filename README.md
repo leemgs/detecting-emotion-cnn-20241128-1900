@@ -82,7 +82,7 @@ my-model-architecture.jpg, plot.png # Architecture flowchart and training plot
 2. **Dataset**: the script reads `folderPath = 'datasets/CK+48'`; change it if your copy of CK+48 lives elsewhere.
 3. **Train the Model**: run sections 3–7 to build the datastore, split it, define the layers and train the CNN.
 4. **Validate the Model**: run section 8 for accuracy, the confusion matrix and a single-image prediction.
-5. **Real-Time Detection**: start a (fake) camera, then run section 9. The script opens `webcam(20)`, i.e. the fake device `/dev/video20`; use `webcam(1)` or `ipcam(...)` for a real camera.
+5. **Real-Time Detection**: start a (fake) camera, then run section 9. The script calls `webcam(20)` as an example. MATLAB webcam indices are positions in `webcamlist`, not Linux device numbers; select the listed fake camera by name or index (or use `ipcam(...)` for an IP camera).
 
 ---
 
@@ -96,7 +96,7 @@ my-model-architecture.jpg, plot.png # Architecture flowchart and training plot
   [imdstrain, imdsvalid] = splitEachLabel(imds, 0.8, 'randomize');
   ```
 
-- The dataset is divided into training (80%) and validation (20%) subsets.
+- The dataset is divided into training (80%) and validation (20%) subsets by image. Frames from the same subject can appear in both subsets, so this is not an independent subject-held-out evaluation. The labels describe expression categories and should not be interpreted as reliable measurements of a person’s actual emotional state.
 
 #### 2. **CNN Architecture**
 
@@ -180,7 +180,8 @@ BodyPix segmentation service listening on `http://localhost:9000`.
 
 - **USB Webcam Example**:
   ```matlab
-  camera = webcam(20);
+  webcamlist  % identify the fake camera by its listed name or index
+  camera = webcam('fakecam');
   while true
       im = camera.snapshot;
       picture = rgb2gray(im);
